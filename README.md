@@ -2,7 +2,9 @@
 
 A complete backend project for **Simulated Work, Semester 4, Sprint 1 (Backend Development)**. It is the reference solution that the sprint's learning units are written from. It shows what a finished, standard project looks like.
 
-**Live demo:** _link will be added after deployment_  ·  **API docs (Swagger):** `/swagger-ui.html`
+**Live demo:** https://sw-sem4-s1-reference-inventory.onrender.com  ·  **API docs (Swagger):** https://sw-sem4-s1-reference-inventory.onrender.com/swagger-ui.html
+
+> The app runs on a free host. The first visit after a quiet spell can take up to a minute while it wakes up.
 
 ## What it does
 Staff raise purchase requests for supplies. A manager approves or rejects them and receives the goods. Receiving goods updates the stock and records a stock movement, all in one transaction. Managers see what is running low. Three roles (STAFF, MANAGER, ADMIN) control who can do what. A small web screen is served by the same app so you can try everything in a browser.
