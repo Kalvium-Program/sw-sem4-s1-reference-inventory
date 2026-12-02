@@ -85,4 +85,12 @@ class RobustnessTest extends TestBase {
         String body = mvc.perform(as("manager", get("/api/products/9999"))).andReturn().getResponse().getContentAsString();
         org.junit.jupiter.api.Assertions.assertFalse(body.contains("Exception") || body.contains("at app."), body);
     }
+
+    @Test
+    void pageMayBeEmbeddedOnlyByKalviumSites() throws Exception {
+        mvc.perform(get("/index.html"))
+                .andExpect(header().doesNotExist("X-Frame-Options"))
+                .andExpect(header().string("Content-Security-Policy",
+                        org.hamcrest.Matchers.containsString("frame-ancestors 'self' https://*.kalvium.community")));
+    }
 }

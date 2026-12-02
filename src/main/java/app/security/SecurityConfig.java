@@ -25,11 +25,16 @@ public class SecurityConfig {
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ProblemAuthHandlers handlers) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ProblemAuthHandlers handlers,
+                                    @Value("${app.frame-ancestors}") String frameAncestors) throws Exception {
         http
             // Stateless token API: no cookie session, so CSRF protection is not needed.
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
+            // The demo screen is embedded in Kalvium lessons, so framing is allowed only from those sites.
+            .headers(h -> h
+                .frameOptions(f -> f.disable())
+                .contentSecurityPolicy(c -> c.policyDirectives("frame-ancestors " + frameAncestors)))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(e -> e.authenticationEntryPoint(handlers).accessDeniedHandler(handlers))
             .authorizeHttpRequests(a -> a
