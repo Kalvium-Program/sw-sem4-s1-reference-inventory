@@ -15,6 +15,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByActiveTrueAndCategoryIgnoreCase(String category, Pageable pageable);
     Page<Product> findByActiveTrueAndNameContainingIgnoreCase(String name, Pageable pageable);
     List<Product> findByActiveTrue();
+    Page<Product> findByActiveTrueAndStockLessThan(int stock, Pageable pageable);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id = :id")
     Optional<Product> findByIdForUpdate(Long id);

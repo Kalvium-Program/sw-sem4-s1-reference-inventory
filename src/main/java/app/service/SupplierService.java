@@ -49,7 +49,7 @@ public class SupplierService {
     @Transactional
     public void deactivate(Long id) {
         Supplier s = find(id);
-        if (products.findByActiveTrue().stream().anyMatch(p -> p.getSupplier().getId().equals(id))) {
+        if (s.getProducts().stream().anyMatch(app.model.Product::isActive)) {
             throw new ConflictException("This supplier still has active products. Move or remove them first.");
         }
         s.deactivate();

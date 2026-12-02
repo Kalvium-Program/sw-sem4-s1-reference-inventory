@@ -80,4 +80,36 @@ class ProductApiTest extends TestBase {
         Integer stock = jdbc.queryForObject("select stock from products where id = 4", Integer.class);
         org.junit.jupiter.api.Assertions.assertEquals(9, stock);
     }
+
+    @Test
+    void issueStockReducesStockAndRecordsAMovement() throws Exception {
+        mvc.perform(as("manager", post("/api/products/4/issue-stock").content("{\"quantity\":4,\"note\":\"For the lab\"}")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.stock").value(5));
+        mvc.perform(as("staff", get("/api/stock-movements?productId=4")))
+                .andExpect(jsonPath("$.content[0].type").value("ISSUE"))
+                .andExpect(jsonPath("$.content[0].quantityChange").value(-4));
+    }
+
+    @Test
+    void issueMoreThanInStockIs409AndChangesNothing() throws Exception {
+        mvc.perform(as("manager", post("/api/products/4/issue-stock").content("{\"quantity\":50,\"note\":\"Too many\"}")))
+                .andExpect(status().isConflict());
+        org.junit.jupiter.api.Assertions.assertEquals(9, jdbc.queryForObject("select stock from products where id = 4", Integer.class));
+        org.junit.jupiter.api.Assertions.assertEquals(0, jdbc.queryForObject(
+                "select count(*) from stock_movements where type = 'ISSUE'", Integer.class));
+    }
+
+    @Test
+    void issueStockRollsBackWhenTheMovementCannotBeSaved() throws Exception {
+        jdbc.execute("alter table stock_movements add constraint force_fail check (quantity_change > 0) not valid");
+        mvc.perform(as("manager", post("/api/products/4/issue-stock").content("{\"quantity\":2,\"note\":\"x\"}")))
+                .andExpect(status().isConflict());
+        org.junit.jupiter.api.Assertions.assertEquals(9, jdbc.queryForObject("select stock from products where id = 4", Integer.class));
+    }
+
+    @Test
+    void stockBelowFilterUsesTheDerivedQuery() throws Exception {
+        mvc.perform(as("staff", get("/api/products?stockBelow=10&size=50")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(8));
+    }
 }

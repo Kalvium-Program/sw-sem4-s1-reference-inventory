@@ -38,7 +38,7 @@ tr:last-child td{border-bottom:0}td.num,th.num{text-align:right}
 .tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600}
 .tag.PENDING{background:#fff1d6;color:var(--warn)}.tag.APPROVED{background:#dff1e6;color:var(--ok)}.tag.RECEIVED{background:#d8e8f6;color:#1b5a8c}
 .tag.REJECTED{background:#f9dcda;color:var(--bad)}.tag.CANCELLED{background:#e6e9ef;color:var(--muted)}.tag.low{background:#f9dcda;color:var(--bad)}.tag.ok{background:#dff1e6;color:var(--ok)}
-.tag.RECEIPT{background:#dff1e6;color:var(--ok)}.tag.ADJUSTMENT{background:#fff1d6;color:var(--warn)}
+.tag.ISSUE{background:#e6e0f5;color:#4a3a8c}.tag.RECEIPT{background:#dff1e6;color:var(--ok)}.tag.ADJUSTMENT{background:#fff1d6;color:var(--warn)}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:.8rem 0;flex-wrap:wrap}
 .actions{display:flex;gap:.35rem;flex-wrap:wrap}
 .empty{padding:1.6rem;text-align:center;color:var(--muted)}

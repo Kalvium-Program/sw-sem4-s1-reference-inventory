@@ -2,6 +2,7 @@ package app.service;
 
 import app.dto.*;
 import app.exception.ConflictException;
+import app.exception.InsufficientStockException;
 import app.exception.NotFoundException;
 import app.model.MovementType;
 import app.model.Product;
@@ -36,9 +37,11 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ProductResponse> list(String category, String search, Pageable pageable) {
+    public PageResponse<ProductResponse> list(String category, String search, Integer stockBelow, Pageable pageable) {
         Page<Product> page;
-        if (category != null && !category.isBlank()) {
+        if (stockBelow != null) {
+            page = products.findByActiveTrueAndStockLessThan(stockBelow, pageable);
+        } else if (category != null && !category.isBlank()) {
             page = products.findByActiveTrueAndCategoryIgnoreCase(category, pageable);
         } else if (search != null && !search.isBlank()) {
             page = products.findByActiveTrueAndNameContainingIgnoreCase(search, pageable);
@@ -104,6 +107,22 @@ public class ProductService {
         p.addStock(r.change());
         movements.save(new StockMovement(p, MovementType.ADJUSTMENT, r.change(), newStock, r.note(), null, username));
         log.info("Stock of {} adjusted by {} ({})", p.getSku(), r.change(), username);
+        return ProductResponse.of(p);
+    }
+
+    /**
+     * Takes stock out (for example items handed to a team). The stock change and its movement record are
+     * saved together. If the stock is too low, an unchecked exception rolls back everything.
+     */
+    @Transactional
+    public ProductResponse issueStock(Long id, IssueStockRequest r, String username) {
+        Product p = products.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Product", id));
+        if (r.quantity() > p.getStock()) {
+            throw new InsufficientStockException("Only " + p.getStock() + " in stock. You asked for " + r.quantity() + ".");
+        }
+        p.addStock(-r.quantity());
+        movements.save(new StockMovement(p, MovementType.ISSUE, -r.quantity(), p.getStock(), r.note(), null, username));
+        log.info("{} units of {} issued by {}", r.quantity(), p.getSku(), username);
         return ProductResponse.of(p);
     }
 

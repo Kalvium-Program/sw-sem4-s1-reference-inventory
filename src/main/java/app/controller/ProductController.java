@@ -27,13 +27,14 @@ public class ProductController {
     public PageResponse<ProductResponse> list(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) Integer stockBelow,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String direction) {
         String field = SORTABLE.contains(sortBy) ? sortBy : "name";
         Sort sort = "desc".equalsIgnoreCase(direction) ? Sort.by(field).descending() : Sort.by(field).ascending();
-        return service.list(category, search, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50), sort));
+        return service.list(category, search, stockBelow, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50), sort));
     }
 
     @Operation(summary = "Get one product")
@@ -64,6 +65,12 @@ public class ProductController {
     @PostMapping("/products/{id}/adjust-stock")
     public ProductResponse adjust(@PathVariable Long id, @Valid @RequestBody StockAdjustmentRequest r, Authentication auth) {
         return service.adjustStock(id, r, auth.getName());
+    }
+
+    @Operation(summary = "Take stock out, for example items handed to a team. Stock cannot go below zero (ADMIN, MANAGER)")
+    @PostMapping("/products/{id}/issue-stock")
+    public ProductResponse issue(@PathVariable Long id, @Valid @RequestBody IssueStockRequest r, Authentication auth) {
+        return service.issueStock(id, r, auth.getName());
     }
 
     @Operation(summary = "Products at or below their reorder level, biggest shortage first")

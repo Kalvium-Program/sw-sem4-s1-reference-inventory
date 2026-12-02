@@ -1,5 +1,5 @@
 package app.model;
 
 public enum MovementType {
-    RECEIPT, ADJUSTMENT
+    RECEIPT, ADJUSTMENT, ISSUE
 }

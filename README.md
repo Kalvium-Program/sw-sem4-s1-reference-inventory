@@ -51,7 +51,7 @@ If your database needs a password or runs elsewhere, also set `DATABASE_PASSWORD
 export DATABASE_USER=$(whoami)
 ./mvnw test
 ```
-The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 58 tests covering login, roles, validation, errors, paging, the approval workflow with its rollback, many users acting at the same time, login limits and the demo reset.
+The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 71 tests: Mockito unit tests for the business rules, and API tests covering login, roles, validation, errors, paging, the approval workflow with its rollback, many users acting at the same time, login limits and the demo reset.
 
 ## Project structure
 ```
@@ -67,12 +67,14 @@ src/main/java/app/
 src/main/resources/
   db/migration/ Flyway scripts (V1 schema, V2 demo data)
   static/       the demo screen (HTML, CSS, JS)
-src/test/java/app/   tests
+src/test/java/app/   API and integration tests (MockMvc, real database)
+src/test/java/app/unit/   unit tests (JUnit and Mockito, no database)
 docs/           PROBLEM_STATEMENT, PRD, api, decisions
 .github/        pull request template and CI workflow
 ```
 
 ## Documents
+- [How each learning unit shows up in this project](docs/build-order.md)  ← start here if you are learning from this project
 - [Problem statement](docs/PROBLEM_STATEMENT.md)
 - [PRD](docs/PRD.md)
 - [API reference](docs/api.md)
@@ -89,3 +91,6 @@ docs/           PROBLEM_STATEMENT, PRD, api, decisions
 | `PORT` | HTTP port | `8080` |
 
 Secrets are only read from environment variables. Never commit a real `.env`.
+
+## Beyond the course
+A few parts exist only because this runs as a shared public demo: row locks, a login rate limit, locked demo accounts with a nightly reset, the health check, and the Docker and Render files. They are listed in [docs/build-order.md](docs/build-order.md#beyond-the-course-optional-reading). Your own sprint project does not need them.

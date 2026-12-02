@@ -1,6 +1,8 @@
 package app.model;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "suppliers")
@@ -21,6 +23,9 @@ public class Supplier {
     @Column(nullable = false)
     private boolean active = true;
 
+    @OneToMany(mappedBy = "supplier")
+    private List<Product> products = new ArrayList<>();
+
     protected Supplier() {}
 
     public Supplier(String name, String email, String phone) {
@@ -34,6 +39,7 @@ public class Supplier {
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public boolean isActive() { return active; }
+    public List<Product> getProducts() { return products; }
 
     public void update(String name, String email, String phone) {
         this.name = name;

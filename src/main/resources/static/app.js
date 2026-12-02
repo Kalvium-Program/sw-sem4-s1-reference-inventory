@@ -141,13 +141,14 @@ async function renderProducts(v) {
   ${p.content.map(x => `<tr><td><b>${esc(x.name)}</b><br><span class="muted small">${esc(x.sku)}</span></td><td>${esc(x.category)}</td><td class="num">${money(x.price)}</td>
   <td class="num">${x.stock}</td><td>${esc(x.supplierName)}</td><td><span class="tag ${x.lowStock ? 'low' : 'ok'}">${x.lowStock ? 'Low' : 'OK'}</span></td>
   <td><div class="actions"><button class="btn small" data-req="${x.id}" data-name="${esc(x.name)}">Request</button>
-  ${isManager() ? `<button class="btn small" data-adj="${x.id}" data-name="${esc(x.name)}">Adjust</button><button class="btn small" data-edit="${x.id}">Edit</button><button class="btn small danger" data-del="${x.id}" data-name="${esc(x.name)}">Remove</button>` : ''}</div></td></tr>`).join('')}
+  ${isManager() ? `<button class="btn small" data-adj="${x.id}" data-name="${esc(x.name)}">Adjust</button><button class="btn small" data-issue="${x.id}" data-name="${esc(x.name)}">Issue</button><button class="btn small" data-edit="${x.id}">Edit</button><button class="btn small danger" data-del="${x.id}" data-name="${esc(x.name)}">Remove</button>` : ''}</div></td></tr>`).join('')}
   </tbody></table></div>${pager(p)}` : '<p class="empty card">No products match.</p>'}`;
   $('#f-go').onclick = () => { prodState.search = $('#f-search').value.trim(); prodState.category = $('#f-cat').value; prodState.sortBy = $('#f-sort').value; prodState.direction = $('#f-dir').value; prodState.page = 0; go('products'); };
   $('#f-search').addEventListener('keydown', e => { if (e.key === 'Enter') $('#f-go').click(); });
   bindPager(v, n => { prodState.page = n; go('products'); });
   v.querySelectorAll('[data-req]').forEach(b => b.onclick = () => newRequestDialog(+b.dataset.req, b.dataset.name));
   v.querySelectorAll('[data-adj]').forEach(b => b.onclick = () => adjustDialog(+b.dataset.adj, b.dataset.name));
+  v.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => issueDialog(+b.dataset.issue, b.dataset.name));
   v.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => productDialog(p.content.find(x => x.id === +b.dataset.edit)));
   v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     if (!confirm(`Remove "${b.dataset.name}"? It will no longer appear in the list.`)) return;
@@ -178,6 +179,12 @@ function adjustDialog(id, name) {
     <label>Change<input name="change" type="number" required placeholder="e.g. -3 or 10"></label>
     <label>Reason<input name="note" required maxlength="200" placeholder="e.g. Damaged in storage"></label>`,
     async f => { await api(`/api/products/${id}/adjust-stock`, { method: 'POST', body: { change: +f.change, note: f.note } }); toast('Stock updated'); go(current); });
+}
+function issueDialog(id, name) {
+  openDialog('Issue stock: ' + name, `<p class="muted small">Takes stock out, for example items handed to a team. Stock cannot go below zero.</p>
+    <label>Quantity<input name="quantity" type="number" min="1" required value="1"></label>
+    <label>Reason<input name="note" required maxlength="200" placeholder="e.g. Handed to the lab team"></label>`,
+    async f => { await api(`/api/products/${id}/issue-stock`, { method: 'POST', body: { quantity: +f.quantity, note: f.note } }); toast('Stock issued'); go(current); }, 'Issue');
 }
 function newRequestDialog(productId, name) {
   openDialog('Request stock: ' + name, `<label>Quantity<input name="quantity" type="number" min="1" max="10000" required value="10"></label>
