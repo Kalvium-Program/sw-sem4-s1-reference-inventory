@@ -43,7 +43,7 @@ public class AuthController {
     @SecurityRequirements
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest r) {
-        User u = users.findByUsername(r.username())
+        User u = users.findByUsernameIgnoreCase(r.username().trim())
                 .filter(User::isEnabled)
                 .filter(x -> encoder.matches(r.password(), x.getPasswordHash()))
                 .orElseThrow(() -> {

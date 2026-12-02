@@ -80,7 +80,7 @@ public class PurchaseRequestService {
 
     @Transactional
     public PurchaseRequestResponse cancel(Long id, String username) {
-        PurchaseRequest r = find(id);
+        PurchaseRequest r = findForUpdate(id);
         if (!r.getRequestedBy().getUsername().equals(username)) {
             throw new ForbiddenActionException("You can cancel only your own requests");
         }
@@ -94,11 +94,12 @@ public class PurchaseRequestService {
     /** Receives the goods: request status, product stock and the movement record change in ONE transaction. */
     @Transactional
     public PurchaseRequestResponse receive(Long id, String username) {
-        PurchaseRequest r = find(id);
+        PurchaseRequest r = findForUpdate(id);   // row lock: a second parallel receive waits, then sees RECEIVED
         if (r.getStatus() != RequestStatus.APPROVED) {
             throw new ConflictException("Only an APPROVED request can be received. This one is " + r.getStatus() + ".");
         }
-        Product p = r.getProduct();
+        Product p = products.findByIdForUpdate(r.getProduct().getId())
+                .orElseThrow(() -> new NotFoundException("Product", r.getProduct().getId()));
         p.addStock(r.getQuantity());
         r.markReceived();
         movements.save(new StockMovement(p, MovementType.RECEIPT, r.getQuantity(), p.getStock(),
@@ -108,7 +109,7 @@ public class PurchaseRequestService {
     }
 
     private PurchaseRequest decidable(Long id, String username) {
-        PurchaseRequest r = find(id);
+        PurchaseRequest r = findForUpdate(id);   // row lock: parallel decisions run one after another
         if (r.getRequestedBy().getUsername().equals(username)) {
             throw new ForbiddenActionException("You cannot decide your own request");
         }
@@ -116,6 +117,10 @@ public class PurchaseRequestService {
             throw new ConflictException("Only a PENDING request can be decided. This one is " + r.getStatus() + ".");
         }
         return r;
+    }
+
+    private PurchaseRequest findForUpdate(Long id) {
+        return requests.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Purchase request", id));
     }
 
     private PurchaseRequest find(Long id) {

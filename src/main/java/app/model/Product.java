@@ -35,9 +35,6 @@ public class Product {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Version
-    private long version;
-
     protected Product() {}
 
     public Product(String sku, String name, String category, BigDecimal price,

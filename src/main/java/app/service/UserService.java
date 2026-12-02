@@ -33,7 +33,7 @@ public class UserService {
     /** Public sign-up always creates a STAFF user. Only an ADMIN can change roles. */
     @Transactional
     public UserResponse register(RegisterRequest r) {
-        if (users.findByUsername(r.username()).isPresent()) {
+        if (users.findByUsernameIgnoreCase(r.username()).isPresent()) {
             throw new ConflictException("The username '" + r.username() + "' is already taken");
         }
         User u = User.create(r.username(), encoder.encode(r.password()), r.fullName());
@@ -44,6 +44,13 @@ public class UserService {
     @Transactional
     public UserResponse setRole(Long id, String roleName) {
         User u = users.findById(id).orElseThrow(() -> new NotFoundException("User", id));
+        if (u.isDemo()) {
+            throw new ConflictException("'" + u.getUsername() + "' is a shared demo account, so its role is locked. Register your own account to try changing roles.");
+        }
+        boolean isAdmin = u.getRoles().stream().anyMatch(x -> x.getName().equals("ADMIN"));
+        if (isAdmin && !roleName.equals("ADMIN") && users.countByRoles_Name("ADMIN") <= 1) {
+            throw new ConflictException("This is the only ADMIN. Make another user an ADMIN first.");
+        }
         u.getRoles().clear();
         u.getRoles().add(role(roleName));
         return UserResponse.of(u);

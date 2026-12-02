@@ -269,16 +269,22 @@ function supplierDialog(s) {
 /* ---------- Users (ADMIN) ---------- */
 async function renderUsers(v) {
   const rows = await api('/api/users');
-  v.innerHTML = `<div class="head"><h2>Users</h2><span class="muted small">Only an ADMIN can change roles. New sign-ups start as STAFF.</span></div>
+  v.innerHTML = `<div class="head"><h2>Users</h2><span class="actions"><span class="muted small">Only an ADMIN can change roles. New sign-ups start as STAFF.</span>
+    <button class="btn small danger" id="reset-demo">Reset demo data</button></span></div>
+  <p class="muted small">The four demo accounts are shared by everyone, so their roles are locked. Sign up with your own username to try changing a role. The demo data is reset every night.</p>
   <div class="tablewrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th></th></tr></thead><tbody>
   ${rows.map(u => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.fullName)}</td><td><span class="badge">${u.roles.join(', ')}</span></td>
-  <td><select data-role="${u.id}" aria-label="Role for ${esc(u.username)}">${['STAFF', 'MANAGER', 'ADMIN'].map(r => `<option ${u.roles.includes(r) ? 'selected' : ''}>${r}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+  <td>${u.demo ? '<span class="muted small">Shared demo account (locked)</span>' : `<select data-role="${u.id}" aria-label="Role for ${esc(u.username)}">${['STAFF', 'MANAGER', 'ADMIN'].map(r => `<option ${u.roles.includes(r) ? 'selected' : ''}>${r}</option>`).join('')}</select>`}</td></tr>`).join('')}</tbody></table></div>
   <div class="perm"><h3>Who can do what</h3><div class="tablewrap" style="border:0"><table><thead><tr><th>Action</th><th>STAFF</th><th>MANAGER</th><th>ADMIN</th></tr></thead><tbody>
   <tr><td>View products, stock and reports</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
   <tr><td>Raise a purchase request</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
   <tr><td>Approve, reject or receive (not your own)</td><td>No</td><td>Yes</td><td>Yes</td></tr>
   <tr><td>Add or edit products and suppliers, adjust stock</td><td>No</td><td>Yes</td><td>Yes</td></tr>
   <tr><td>Manage users and roles</td><td>No</td><td>No</td><td>Yes</td></tr></tbody></table></div></div>`;
+  $('#reset-demo').onclick = async () => {
+    if (!confirm('Reset all demo data? Every change made by everyone will be removed.')) return;
+    try { await api('/api/admin/reset-demo', { method: 'POST' }); toast('Demo data was reset'); go('users'); } catch (e) { toast(e.message, true); }
+  };
   v.querySelectorAll('[data-role]').forEach(s => s.onchange = async () => {
     try { await api(`/api/users/${s.dataset.role}/role`, { method: 'PUT', body: { role: s.value } }); toast('Role updated'); go('users'); } catch (e) { toast(e.message, true); }
   });

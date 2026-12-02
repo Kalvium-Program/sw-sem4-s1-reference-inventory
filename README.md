@@ -14,6 +14,13 @@ Staff raise purchase requests for supplies. A manager approves or rejects them a
 
 Demo users (password for all: `Password@123`): `staff`, `priya` (STAFF), `manager` (MANAGER), `admin` (ADMIN).
 
+### A shared demo
+Many people use the live demo at the same time, so a few things are on purpose:
+- The four demo accounts are shared, and their **roles are locked**. To try changing a role, sign up with your own username and ask an admin to change it.
+- Other people's changes are visible to you. **The data is reset every night.** An admin can reset it at any time from the Users page.
+- Login and sign-up are rate limited per client address, so one person cannot guess passwords or flood the demo.
+- Approving or receiving the same request twice, even at the same moment, only works once. Stock changes use a database row lock, so two people adjusting the same product never lose an update.
+
 ## Tech stack
 Java 21 · Spring Boot 4.1 · Spring Web · Spring Security (JWT) · Spring Data JPA · PostgreSQL · Flyway · Maven · JUnit 5 and MockMvc · springdoc-openapi (Swagger)
 
@@ -44,7 +51,7 @@ If your database needs a password or runs elsewhere, also set `DATABASE_PASSWORD
 export DATABASE_USER=$(whoami)
 ./mvnw test
 ```
-The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 30 tests covering login, roles, validation, errors, paging and the approval workflow with its rollback.
+The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 57 tests covering login, roles, validation, errors, paging, the approval workflow with its rollback, many users acting at the same time, login limits and the demo reset.
 
 ## Project structure
 ```

@@ -23,6 +23,9 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    @Column(nullable = false)
+    private boolean demo = false;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -44,5 +47,6 @@ public class User {
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }
     public boolean isEnabled() { return enabled; }
+    public boolean isDemo() { return demo; }
     public Set<Role> getRoles() { return roles; }
 }

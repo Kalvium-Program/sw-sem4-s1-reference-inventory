@@ -6,7 +6,9 @@ import app.exception.NotFoundException;
 import app.model.MovementType;
 import app.model.Product;
 import app.model.StockMovement;
+import app.model.RequestStatus;
 import app.repository.ProductRepository;
+import app.repository.PurchaseRequestRepository;
 import app.repository.StockMovementRepository;
 import java.util.List;
 import org.slf4j.Logger;
@@ -23,8 +25,11 @@ public class ProductService {
     private final ProductRepository products;
     private final StockMovementRepository movements;
     private final SupplierService suppliers;
+    private final PurchaseRequestRepository requests;
 
-    public ProductService(ProductRepository products, StockMovementRepository movements, SupplierService suppliers) {
+    public ProductService(ProductRepository products, StockMovementRepository movements, SupplierService suppliers,
+                          PurchaseRequestRepository requests) {
+        this.requests = requests;
         this.products = products;
         this.movements = movements;
         this.suppliers = suppliers;
@@ -80,13 +85,17 @@ public class ProductService {
 
     @Transactional
     public void deactivate(Long id) {
-        find(id).deactivate();
+        Product p = find(id);
+        if (requests.existsByProductIdAndStatusIn(id, List.of(RequestStatus.PENDING, RequestStatus.APPROVED))) {
+            throw new ConflictException("This product has open purchase requests. Finish or cancel them first.");
+        }
+        p.deactivate();
     }
 
     /** Stock change and its movement record are saved together, or not at all. */
     @Transactional
     public ProductResponse adjustStock(Long id, StockAdjustmentRequest r, String username) {
-        Product p = find(id);
+        Product p = products.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Product", id));   // row lock
         int newStock = p.getStock() + r.change();
         if (newStock < 0) {
             throw new app.exception.InsufficientStockException(

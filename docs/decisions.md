@@ -15,6 +15,9 @@ Short notes on choices we made and why.
 | 9 | Unchecked custom exceptions | Unchecked exceptions roll a transaction back by default. Checked ones do not. |
 | 10 | A user cannot decide their own request | Least privilege and separation of duties. Checked in the service, so it holds for every caller. |
 | 11 | Public sign-up always creates STAFF | Only an ADMIN can give a higher role. |
-| 12 | Products have a `@Version` field | Stops two people from silently overwriting each other's stock change. |
+| 12 | Stock changes and request decisions use a database row lock (`PESSIMISTIC_WRITE`) | When two people act on the same row at the same moment, the second waits and then sees the new state. Nothing is lost or done twice. |
 | 13 | Products and suppliers are deactivated, not deleted | Old requests and stock history still point to them. |
 | 14 | The demo screen is plain HTML, CSS and JavaScript served by the same app | One deployable. The point of the sprint is the backend, so there is no frontend build. |
+| 15 | Demo accounts are locked and the data resets every night | Many people share them. This keeps the reference app usable for everyone. |
+| 16 | In-memory rate limit on login and sign-up | Stops password guessing and sign-up floods. A production system would keep the counters in a shared store such as Redis. |
+| 17 | A small database connection pool (8) | The free database allows few connections. |
