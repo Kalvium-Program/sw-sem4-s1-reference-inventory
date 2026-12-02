@@ -1,0 +1,16 @@
+# Render blueprint. The database is an external Neon PostgreSQL, so its values are set in the dashboard.
+services:
+  - type: web
+    name: sw-sem4-s1-reference-inventory
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL        # jdbc:postgresql://<neon-host>/<db>?sslmode=require
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

@@ -1,0 +1,82 @@
+# Inventory and Purchase Management API
+
+A complete backend project for **Simulated Work, Semester 4, Sprint 1 (Backend Development)**. It is the reference solution that the sprint's learning units are written from. It shows what a finished, standard project looks like.
+
+**Live demo:** _link will be added after deployment_  ·  **API docs (Swagger):** `/swagger-ui.html`
+
+## What it does
+Staff raise purchase requests for supplies. A manager approves or rejects them and receives the goods. Receiving goods updates the stock and records a stock movement, all in one transaction. Managers see what is running low. Three roles (STAFF, MANAGER, ADMIN) control who can do what. A small web screen is served by the same app so you can try everything in a browser.
+
+![Dashboard](docs/images/dashboard.png)
+![Products](docs/images/products.png)
+
+Demo users (password for all: `Password@123`): `staff`, `priya` (STAFF), `manager` (MANAGER), `admin` (ADMIN).
+
+## Tech stack
+Java 21 · Spring Boot 4.1 · Spring Web · Spring Security (JWT) · Spring Data JPA · PostgreSQL · Flyway · Maven · JUnit 5 and MockMvc · springdoc-openapi (Swagger)
+
+## Requirements
+- JDK 21
+- PostgreSQL 14 or newer
+- Nothing else. Maven is included as `./mvnw`.
+
+## Run it
+```bash
+# 1. Create the databases (one for the app, one for tests)
+createdb inventory
+createdb inventory_test
+
+# 2. Set your settings (see .env.example). The JWT secret must be at least 32 characters.
+export DATABASE_USER=$(whoami)          # your PostgreSQL user
+export JWT_SECRET=$(openssl rand -hex 32)
+
+# 3. Start the app. Flyway creates the tables and demo data on the first start.
+./mvnw spring-boot:run
+```
+Open http://localhost:8080 for the demo screen and http://localhost:8080/swagger-ui.html for the API docs.
+
+If your database needs a password or runs elsewhere, also set `DATABASE_PASSWORD` and `DATABASE_URL` (for example `jdbc:postgresql://host:5432/inventory`).
+
+## Run the tests
+```bash
+export DATABASE_USER=$(whoami)
+./mvnw test
+```
+The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 30 tests covering login, roles, validation, errors, paging and the approval workflow with its rollback.
+
+## Project structure
+```
+src/main/java/app/
+  controller/   HTTP endpoints (thin)
+  service/      business rules and transactions
+  repository/   Spring Data JPA interfaces
+  model/        JPA entities and enums
+  dto/          request and response records
+  security/     JWT, filter, security rules, 401/403 handlers
+  exception/    custom exceptions and the one error format
+  config/       OpenAPI settings
+src/main/resources/
+  db/migration/ Flyway scripts (V1 schema, V2 demo data)
+  static/       the demo screen (HTML, CSS, JS)
+src/test/java/app/   tests
+docs/           PROBLEM_STATEMENT, PRD, api, decisions
+.github/        pull request template and CI workflow
+```
+
+## Documents
+- [Problem statement](docs/PROBLEM_STATEMENT.md)
+- [PRD](docs/PRD.md)
+- [API reference](docs/api.md)
+- [Decisions](docs/decisions.md)
+
+## Configuration
+| Variable | Meaning | Default |
+|---|---|---|
+| `DATABASE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/inventory` |
+| `DATABASE_USER`, `DATABASE_PASSWORD` | Database login | empty |
+| `JWT_SECRET` | Signing secret, 32+ characters. **Required.** | none |
+| `JWT_EXPIRY_SECONDS` | Token lifetime | `3600` |
+| `CORS_ORIGINS` | Allowed browser origins | localhost ports |
+| `PORT` | HTTP port | `8080` |
+
+Secrets are only read from environment variables. Never commit a real `.env`.

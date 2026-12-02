@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory and Purchase Management</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Login -->
+  <main id="login-view" class="login-wrap">
+    <section class="card login-card">
+      <div class="brand"><img src="/favicon.svg" alt="" width="36" height="36"><div><h1>Inventory &amp; Purchases</h1><p class="muted">Simulated Work reference project</p></div></div>
+      <form id="login-form" autocomplete="on">
+        <label>Username<input id="login-user" name="username" required autocomplete="username"></label>
+        <label>Password<input id="login-pass" name="password" type="password" required autocomplete="current-password"></label>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Log in</button>
+      </form>
+      <div class="demo-box">
+        <p class="muted small">Demo accounts (password <code>Password@123</code>). Click one to fill the form:</p>
+        <div class="chips">
+          <button type="button" class="chip" data-user="staff">staff · STAFF</button>
+          <button type="button" class="chip" data-user="priya">priya · STAFF</button>
+          <button type="button" class="chip" data-user="manager">manager · MANAGER</button>
+          <button type="button" class="chip" data-user="admin">admin · ADMIN</button>
+        </div>
+      </div>
+      <p class="muted small center"><a href="/swagger-ui.html" target="_blank" rel="noopener">API documentation (Swagger)</a></p>
+    </section>
+  </main>
+
+  <!-- App -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="brand"><img src="/favicon.svg" alt="" width="28" height="28"><strong>Inventory &amp; Purchases</strong></div>
+      <nav id="nav" aria-label="Main"></nav>
+      <div class="who"><span id="who-name"></span> <span id="who-role" class="badge"></span>
+        <button id="logout" class="btn small">Log out</button></div>
+    </header>
+    <main id="view" class="content" tabindex="-1"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
