@@ -31,7 +31,8 @@ public class SecurityConfig {
             // Stateless token API: no cookie session, so CSRF protection is not needed.
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
-            // The demo screen is embedded in Kalvium lessons, so framing is allowed only from those sites.
+            // The demo screen is embedded in lessons. It holds only shared demo data, so any site may frame it.
+            // Set FRAME_ANCESTORS to limit this, for example "'self' https://*.kalvium.community".
             .headers(h -> h
                 .frameOptions(f -> f.disable())
                 .contentSecurityPolicy(c -> c.policyDirectives("frame-ancestors " + frameAncestors)))

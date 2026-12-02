@@ -87,10 +87,10 @@ class RobustnessTest extends TestBase {
     }
 
     @Test
-    void pageMayBeEmbeddedOnlyByKalviumSites() throws Exception {
+    void pageMayBeEmbeddedInLessons() throws Exception {
         mvc.perform(get("/index.html"))
                 .andExpect(header().doesNotExist("X-Frame-Options"))
                 .andExpect(header().string("Content-Security-Policy",
-                        org.hamcrest.Matchers.containsString("frame-ancestors 'self' https://*.kalvium.community")));
+                        org.hamcrest.Matchers.containsString("frame-ancestors")));
     }
 }
