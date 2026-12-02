@@ -51,7 +51,7 @@ If your database needs a password or runs elsewhere, also set `DATABASE_PASSWORD
 export DATABASE_USER=$(whoami)
 ./mvnw test
 ```
-The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 57 tests covering login, roles, validation, errors, paging, the approval workflow with its rollback, many users acting at the same time, login limits and the demo reset.
+The tests use the `inventory_test` database and reset it before every test, so each test starts from the same demo data. There are 58 tests covering login, roles, validation, errors, paging, the approval workflow with its rollback, many users acting at the same time, login limits and the demo reset.
 
 ## Project structure
 ```
