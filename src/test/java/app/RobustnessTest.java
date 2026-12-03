@@ -93,4 +93,11 @@ class RobustnessTest extends TestBase {
                 .andExpect(header().string("Content-Security-Policy",
                         org.hamcrest.Matchers.containsString("frame-ancestors")));
     }
+
+    @Test
+    void healthCanBeReadFromAnotherSite() throws Exception {
+        mvc.perform(get("/actuator/health").header("Origin", "https://lessons.example.com"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "*"));
+    }
 }

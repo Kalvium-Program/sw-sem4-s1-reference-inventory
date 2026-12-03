@@ -75,6 +75,11 @@ public class SecurityConfig {
         c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
         src.registerCorsConfiguration("/api/**", c);
+        // Lets the lesson page check whether the free host has woken up. Read-only and public.
+        CorsConfiguration health = new CorsConfiguration();
+        health.setAllowedOrigins(List.of("*"));
+        health.setAllowedMethods(List.of("GET"));
+        src.registerCorsConfiguration("/actuator/health", health);
         return src;
     }
 }

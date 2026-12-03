@@ -40,12 +40,15 @@ document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () =
 $('#login-form').addEventListener('submit', async e => {
   e.preventDefault();
   const err = $('#login-error'); err.hidden = true;
+  const btn = $('#login-form button[type=submit]'), slow = setTimeout(() => { err.textContent = 'Still working. The free server may be waking up, which can take up to a minute.'; err.hidden = false; }, 4000);
+  btn.disabled = true;
   try {
     const r = await api('/api/auth/login', { method: 'POST', body: { username: $('#login-user').value.trim(), password: $('#login-pass').value } });
     session = { token: r.token, username: r.username, fullName: r.fullName, roles: r.roles };
     localStorage.setItem('session', JSON.stringify(session));
     start();
   } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+  finally { clearTimeout(slow); btn.disabled = false; }
 });
 function logout() { session = null; localStorage.removeItem('session'); $('#app-view').hidden = true; $('#login-view').hidden = false; }
 $('#logout').addEventListener('click', logout);
